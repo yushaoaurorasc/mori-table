@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: mori-table
+    runtime: node
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: MORI_PUBLIC_DEPLOY
+        value: "1"
