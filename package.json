@@ -4,7 +4,8 @@
   "private": true,
   "description": "MORI TABLE public recipe journal",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node scripts/build-cloudflare-worker.js"
   },
   "engines": {
     "node": ">=20"
