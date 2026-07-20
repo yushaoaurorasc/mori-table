@@ -25,10 +25,12 @@ function clean(value, max, fallback = '') {
   return (text || fallback).slice(0, max);
 }
 async function readData(env) {
+  if (!env.MORI_DATA) return { version: 2, orders: [], dishes: [] };
   const stored = await env.MORI_DATA.get('mori-table-data', 'json');
   return { version: 2, orders: Array.isArray(stored?.orders) ? stored.orders : [], dishes: Array.isArray(stored?.dishes) ? stored.dishes : [] };
 }
 async function saveData(env, data) {
+  if (!env.MORI_DATA) throw new Error('KV binding is not configured');
   await env.MORI_DATA.put('mori-table-data', JSON.stringify({ version: 2, orders: data.orders || [], dishes: data.dishes || [] }));
 }
 function dishes(data) { return DEFAULT_DISHES.concat(data.dishes); }
@@ -50,7 +52,6 @@ export default {
       return new Response(image.body, { status: image.status, headers: { 'content-type': image.headers.get('content-type') || 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
     }
     try {
-      if (!env.MORI_DATA) return responseJson({ error: 'Cloudflare KV binding MORI_DATA is not configured.' }, 500);
       if (request.method === 'GET' && url.pathname === '/api/dishes') return responseJson(dishes(await readData(env)));
       if (request.method === 'GET' && url.pathname === '/api/orders') return responseJson((await readData(env)).orders);
       if (request.method === 'POST' && url.pathname === '/api/dishes') {
